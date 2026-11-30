@@ -2086,7 +2086,7 @@ details.more summary{padding:14px 16px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const APP_VERSION="3.11";
+const APP_VERSION="3.11.1";
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -6688,14 +6688,14 @@ function libStatusText(){
     :LIB.state==="checking"?`<b>Connecting…</b><span>Looking for the shared library.</span>`
     :LIB.state==="nosql"?`<b class="bad">Needs the setup script</b><span>The Supabase project is connected, but the songs and scores tables aren't there yet. Run the setup script below in its SQL Editor.</span>`
     :LIB.state==="badkey"?`<b class="bad">Key not accepted</b><span>Check the Project URL and the anon or publishable key.</span>`
-    :LIB.state==="down"?`<b class="bad">Can't reach the library</b><span>Songs and scores are saved on this computer for now and shared when the connection is back.${LIB.err?" ("+esc(LIB.err.slice(0,80))+")":""}</span>`
+    :LIB.state==="down"?`<b class="bad">Can't reach the shared library</b><span>Songs and scores are saved on this computer and shared as soon as it's back; Japarty keeps trying every few seconds. If nobody has used Japarty for about a week, the free database may be paused. To wake it, the owner signs in at supabase.com, opens the project and presses <b>Resume project</b>.</span>`
     :`<b>Off</b><span>Songs and scores are saved on this computer only. Set up a shared library below so everyone who uses the site gets the same playlist and leaderboard.</span>`;
 }
 function renderLibUI(){
   renderHomeSongs();
   const pl=$("#pa-lib");
   if(pl){pl.hidden=inHost();pl.innerHTML=LIB.on?`<span class="lib-dot on" aria-hidden="true"></span><span><b>Shared playlist.</b> Everyone who hosts on this site gets these songs.</span><button class="linkish" data-act="lib-open">Settings</button>`
-    :LIB.cfg&&LIB.state!=="off"?`<span class="lib-dot" aria-hidden="true"></span><span>${LIB.state==="checking"?"Connecting to the shared playlist…":"The shared playlist isn't reachable. Songs are saved on this computer for now."}</span><button class="linkish" data-act="lib-open">Settings</button>`
+    :LIB.cfg&&LIB.state!=="off"?`<span class="lib-dot" aria-hidden="true"></span><span>${LIB.state==="checking"?"Connecting to the shared playlist…":"The shared playlist isn't reachable, so songs are saved on this computer for now. If Japarty hasn't been used for a week, the free database may be paused: open Settings to see how to wake it."}</span><button class="linkish" data-act="lib-open">Settings</button>`
     :`<span class="lib-dot" aria-hidden="true"></span><span>Songs are saved on this computer only.</span><button class="linkish" data-act="lib-open">Share with everyone</button>`}
   if($("#library").hidden)return;
   $("#lib-status").innerHTML=libStatusText();
@@ -6871,7 +6871,7 @@ async function runEventCheck(){
   else if(!LIB.cfg)c3("warn","No shared library is set up, so songs and scores stay on each computer.");
   else{const t0=performance.now();try{await libFetch("/rest/v1/japarty_songs?select=id&limit=1");const ms=Math.round(performance.now()-t0);await libRefresh();
       c3(LIB.v2===false?"warn":"ok",`Connected in ${ms} ms. ${LIB.count} shared song${LIB.count===1?"":"s"}, ${HIST.shared.length} shared game${HIST.shared.length===1?"":"s"}.${LIB.v2===false?" Song approvals are off: run the updated setup script in Supabase.":" New songs wait for admin approval."}`)}
-    catch(e){c3("bad",e.status===404?"The library needs its setup script. Open Playlist, then Settings.":"Can't reach the shared library. If it's a free Supabase project, open the Supabase dashboard to wake it up, then check again.")}}
+    catch(e){c3("bad",e.status===404?"The library needs its setup script. Open Playlist, then Settings.":"Can't reach the shared library. It may be paused: sign in at supabase.com, open the project, press Resume project, wait a few minutes, then check again.")}}
   const c4=add("Shared song playback","Checking…");
   const first=HS.rows[0];
   if(!LIB.on||!first)c4("warn",LIB.on?"No shared songs yet. Add a few under Lobby music.":"Skipped, because the shared library isn't connected.");
@@ -7835,7 +7835,7 @@ if(!document.fullscreenEnabled)$("#fs-btn").hidden=true;
 evApply();{const nn=prefs.bg!=="classic";document.body.classList.toggle("nn",nn);$("#nn-btn").setAttribute("aria-pressed",String(nn))}
 if(prefs.big){document.body.classList.add("bigtext");$("#bigtext-btn").setAttribute("aria-pressed","true")}
 $$(".ver-n").forEach(e=>e.textContent=APP_VERSION);
-{const WHATS_NEW="New in 3.11: tap several games in the live lobby to line up a whole event.";
+{const WHATS_NEW="New in 3.11.1: clearer help when the shared library is paused.";
   const seen=store.get("japarty.seenVer","");store.set("japarty.seenVer",APP_VERSION);
   if(seen&&seen!==APP_VERSION){$("#update-msg").textContent=`Updated to Japarty v${APP_VERSION}. ${WHATS_NEW}`;$("#update").hidden=false;$("#update").dataset.v=APP_VERSION;$('#update [data-act="update-now"]').hidden=true;$('#update [data-act="update-later"]').textContent="Got it";setTimeout(()=>{$("#update").hidden=true},12000)}}
 renderChampion();

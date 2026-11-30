@@ -102,3 +102,10 @@ The site connects through a free public live server (with a second one as a back
 
 ### Free for 100+ players
 Live games always run on the free public live servers, with no account, no setup and no cost, so 100 or more phones can play at once. If the main server can't be reached, Japarty switches to the backup. Run **Test with 100 phones** (in the live lobby, or from the event check) on the event Wi-Fi to confirm. Supabase is used only for the shared songs and scores, never for live games.
+
+## Keeping the shared library awake
+Supabase pauses a free project after about a week with little activity. When that happens, shared songs, approvals and shared scores stop working (each computer keeps its own copy and shares it again once the library is back).
+
+- **Prevention**: the GitHub Action in `.github/workflows/keep-supabase-awake.yml` reads the library every 6 hours, which counts as activity. If a read fails, the run fails and GitHub emails the repo owner. You can also run it by hand from the repo's **Actions** tab → *Keep the shared library awake* → **Run workflow**.
+- **If it's already paused**: sign in at [supabase.com](https://supabase.com/dashboard), open the project, press **Resume project** and confirm. It takes a few minutes; Japarty reconnects on its own. A paused project can be resumed for up to a year.
+- GitHub turns off scheduled Actions in a repo that has had no commits for 60 days and emails you first. If that happens, open the Actions tab and press **Enable workflow**.
