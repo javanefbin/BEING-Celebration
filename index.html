@@ -6774,7 +6774,7 @@ function renderHomeSongs(){
   $("#hs-count").textContent=LIB.on?String(n):"";
   $("#hs-admin").textContent=HS.admin?"Admin · sign out":"Admin";
   $("#hs-playall").hidden=!n;
-  $("#hs-list").innerHTML=!LIB.on?`<p class="muted hs-empty">${LIB.state==="checking"?"Loading shared songs…":"Shared songs aren't available right now. Check the connection and try again."}</p>`
+  $("#hs-list").innerHTML=!LIB.on?`<p class="muted hs-empty">${LIB.state==="checking"?"Loading shared songs…":"Shared songs aren't available right now. Japarty keeps trying. If it hasn't been used for about a week, the free database may be paused: the owner can wake it at supabase.com by opening the project and pressing Resume project."}</p>`
     :n?list.map(r=>{const on=HS.prev&&HS.prev.id===r.id;return`<div class="hs-row${on?" on":""}">
       <button class="hs-play" data-act="hs-play" data-id="${r.id}" aria-label="${on?"Stop":"Play"} ${esc(r.name)}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'}</button>
       <span class="hs-name"><b>${esc(r.name)}</b><small>${r.added_by?"Added by "+esc(r.added_by):"Shared song"}${+r.dur>1?" · "+fmtDur(+r.dur):""}</small>${on?`<span class="hs-bar"><i id="hs-bar-${r.id}"></i></span>`:""}</span>
@@ -6807,7 +6807,7 @@ async function hsShare(){
   const er=t=>{HS.msg=t;renderHomeSongs()};
   if(!title)return er("Give the song a title.");
   if(isBad(title)||(by&&isBad(by)))return er("Please pick a different title or name.");
-  if(!LIB.on)return er("Shared songs aren't available right now. Check the connection and try again.");
+  if(!LIB.on)return er("Shared songs aren't available right now. Japarty keeps trying. If it hasn't been used for about a week, the free database may be paused: the owner can wake it at supabase.com by opening the project and pressing Resume project.");
   HS.busy=true;const btn=$("#hs-share");btn.disabled=true;btn.textContent="Sharing…";HS.msg=`Uploading “${title}”…`;$("#hs-note").textContent=HS.msg;
   const url=URL.createObjectURL(f),dur=await probeAudio(url);
   if(!dur){URL.revokeObjectURL(url);HS.busy=false;btn.disabled=false;btn.textContent="Share song";return er("That file couldn't be played. Try an MP3.")}
