@@ -1,0 +1,33 @@
+# Keeps the free Supabase project behind Japarty's shared songs and scores from pausing.
+# Supabase pauses a free project after about a week with little activity; a few reads a day prevent that.
+# If a read fails (for example, the project is already paused), this run fails and GitHub emails the repo owner.
+name: Keep the shared library awake
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # every 6 hours, at 23 minutes past the hour (UTC)
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read from the shared library
+        env:
+          SB_URL: https://jhtplbhofihsuwliretb.supabase.co
+          # The publishable key is meant to be public; it is already in the website.
+          SB_KEY: sb_publishable_v3P0oyG1eClvofO1yBLWHw_YBsew283
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o out.txt -w "%{http_code}" --max-time 30 \
+              "$SB_URL/rest/v1/japarty_games?select=id&limit=1" -H "apikey: $SB_KEY" || true)
+            echo "Attempt $i: HTTP $code"; head -c 200 out.txt 2>/dev/null; echo
+            if [ "$code" = "200" ]; then
+              curl -s -o /dev/null --max-time 30 "$SB_URL/rest/v1/japarty_songs?select=id&limit=1" -H "apikey: $SB_KEY" || true
+              echo "The shared library is awake."; exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::The Supabase project didn't answer. It may be paused. Sign in at supabase.com, open the project and press Resume project."
+          exit 1
