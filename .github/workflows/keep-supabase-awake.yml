@@ -19,12 +19,15 @@ jobs:
           # The publishable key is meant to be public; it is already in the website.
           SB_KEY: sb_publishable_v3P0oyG1eClvofO1yBLWHw_YBsew283
         run: |
+          set +e
+          getent hosts "${SB_URL#https://}" || echo "The project's web address doesn't resolve right now."
           for i in 1 2 3; do
-            code=$(curl -s -o out.txt -w "%{http_code}" --max-time 30 \
-              "$SB_URL/rest/v1/japarty_games?select=id&limit=1" -H "apikey: $SB_KEY" || true)
-            echo "Attempt $i: HTTP $code"; head -c 200 out.txt 2>/dev/null; echo
+            rm -f out.txt
+            code=$(curl -sS -o out.txt -w "%{http_code}" --max-time 30 \
+              "$SB_URL/rest/v1/japarty_games?select=id&limit=1" -H "apikey: $SB_KEY")
+            echo "Attempt $i: HTTP $code"; [ -f out.txt ] && head -c 200 out.txt; echo
             if [ "$code" = "200" ]; then
-              curl -s -o /dev/null --max-time 30 "$SB_URL/rest/v1/japarty_songs?select=id&limit=1" -H "apikey: $SB_KEY" || true
+              curl -s -o /dev/null --max-time 30 "$SB_URL/rest/v1/japarty_songs?select=id&limit=1" -H "apikey: $SB_KEY"
               echo "The shared library is awake."; exit 0
             fi
             sleep 20
